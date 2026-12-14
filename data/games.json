@@ -1,0 +1,116 @@
+[
+  {
+    "id": "game-1",
+    "title": "The Witcher 3: Wild Hunt",
+    "genre": "RPG",
+    "platform": "Multi-platform",
+    "releaseYear": 2015,
+    "rating": 9.5,
+    "completed": true,
+    "tags": [
+      "Open World",
+      "Story Rich"
+    ]
+  },
+  {
+    "id": "game-2",
+    "title": "Hades",
+    "genre": "Action",
+    "platform": "PC",
+    "releaseYear": 2020,
+    "rating": 9.2,
+    "completed": true,
+    "tags": [
+      "Roguelike",
+      "Mythology"
+    ]
+  },
+  {
+    "id": "game-3",
+    "title": "Elden Ring",
+    "genre": "RPG",
+    "platform": "PlayStation 5",
+    "releaseYear": 2022,
+    "rating": 9.7,
+    "completed": false,
+    "tags": [
+      "Open World",
+      "Fantasy"
+    ]
+  },
+  {
+    "id": "game-4",
+    "title": "Portal 2",
+    "genre": "Adventure",
+    "platform": "PC",
+    "releaseYear": 2011,
+    "rating": 9.4,
+    "completed": true,
+    "tags": [
+      "Puzzle",
+      "Co-op"
+    ]
+  },
+  {
+    "id": "game-5",
+    "title": "Stardew Valley",
+    "genre": "Simulation",
+    "platform": "Multi-platform",
+    "releaseYear": 2016,
+    "rating": 9,
+    "completed": false,
+    "tags": [
+      "Farming",
+      "Relaxing"
+    ]
+  },
+  {
+    "id": "game-6",
+    "title": "Baldur's Gate 3",
+    "genre": "RPG",
+    "platform": "PC",
+    "releaseYear": 2023,
+    "rating": 9.8,
+    "completed": false,
+    "tags": [
+      "Turn-Based",
+      "Story Rich"
+    ]
+  },
+  {
+    "id": "game-7",
+    "title": "DOOM Eternal",
+    "genre": "Shooter",
+    "platform": "Xbox Series X",
+    "releaseYear": 2020,
+    "rating": 8.8,
+    "completed": true,
+    "tags": [
+      "FPS",
+      "Fast-Paced"
+    ]
+  },
+  {
+    "id": "game-8",
+    "title": "Civilization VI",
+    "genre": "Strategy",
+    "platform": "PC",
+    "releaseYear": 2016,
+    "rating": 8.9,
+    "completed": false,
+    "tags": [
+      "Turn-Based",
+      "4X"
+    ]
+  },
+  {
+    "id": "00e1afc4-940a-4e41-b3f1-414e31e3638a",
+    "title": "GTA VI",
+    "genre": "Open World",
+    "platform": "PlayStation",
+    "releaseYear": 2026,
+    "rating": 9,
+    "completed": false,
+    "tags": []
+  }
+]

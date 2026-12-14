@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131b">
+    <title>Game Vault | Video Game Collection</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Game Vault home">
+        <span class="brand-mark" aria-hidden="true">GV</span>
+        <span>GAME<span class="brand-accent">VAULT</span></span>
+      </a>
+      <span class="header-note">YOUR PERSONAL LIBRARY</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>THE PLAYER'S ARCHIVE</p>
+          <h1 id="page-title">Your games.<br><span>Your story.</span></h1>
+          <p class="hero-description">Every world you've explored, all in one place. Keep your collection close and your next adventure closer.</p>
+        </div>
+        <div class="hero-stat" aria-label="Collection">
+          <span class="stat-icon" aria-hidden="true">✦</span>
+          <span class="stat-label">COLLECTION</span>
+          <strong id="collection-count">—</strong>
+          <span class="stat-caption">games and counting</span>
+        </div>
+        <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+        <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+      </section>
+
+      <section class="collection-section" aria-labelledby="collection-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BROWSE YOUR LIBRARY</p>
+            <h2 id="collection-title">The collection <span class="heading-dot">.</span></h2>
+          </div>
+          <form id="filter-form" class="filter-form">
+            <label class="sr-only" for="genre-filter">Filter by genre</label>
+            <span class="filter-icon" aria-hidden="true">⌕</span>
+            <input id="genre-filter" name="genre" type="search" placeholder="Filter by genre…" autocomplete="off">
+            <button class="button button-quiet" type="submit">Filter</button>
+            <button class="button button-quiet reset-button" id="reset-filter" type="button">Reset</button>
+          </form>
+        </div>
+        <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
+        <div id="game-list" class="game-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="add-section" aria-labelledby="add-title">
+        <div class="add-intro">
+          <p class="eyebrow">GROW YOUR LIBRARY</p>
+          <h2 id="add-title">Add a new<br>adventure<span class="heading-dot">.</span></h2>
+          <p>Just finished a new favorite? Make it part of your collection.</p>
+          <div class="add-decoration" aria-hidden="true">+</div>
+        </div>
+        <form id="game-form" class="game-form">
+          <div id="form-message" class="form-message" role="alert" hidden></div>
+          <div class="form-grid">
+            <label class="field field-wide">
+              <span>Game title</span>
+              <input name="title" type="text" placeholder="e.g. Hollow Knight" required>
+            </label>
+            <label class="field">
+              <span>Genre</span>
+              <input name="genre" type="text" placeholder="e.g. Metroidvania" required>
+            </label>
+            <label class="field">
+              <span>Platform</span>
+              <input name="platform" type="text" placeholder="e.g. Nintendo Switch" required>
+            </label>
+            <label class="field">
+              <span>Release year</span>
+              <input name="releaseYear" type="number" min="1970" max="2026" step="1" placeholder="2024" required>
+            </label>
+            <label class="field">
+              <span>Rating <small>out of 10</small></span>
+              <input name="rating" type="number" min="0" max="10" step="0.1" placeholder="9.0" required>
+            </label>
+            <label class="field field-wide">
+              <span>Tags <small>comma separated</small></span>
+              <input name="tags" type="text" placeholder="e.g. Indie, Story Rich, Co-op">
+            </label>
+            <label class="checkbox-field">
+              <input name="completed" type="checkbox">
+              <span class="checkbox-ui" aria-hidden="true"></span>
+              <span>I've completed this game</span>
+            </label>
+          </div>
+          <button class="button button-primary submit-button" type="submit">
+            <span>Add to collection</span><span aria-hidden="true">↗</span>
+          </button>
+        </form>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <span>GAME<span class="brand-accent">VAULT</span></span>
+      <span>BUILT FOR THE LOVE OF PLAY</span>
+    </footer>
+  </body>
+</html>
