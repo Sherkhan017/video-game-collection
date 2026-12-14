@@ -110,7 +110,7 @@ export function createRouter() {
         const platform = (searchParams.get('platform') ?? '').trim();
         const filteredGames = platform === ''
           ? games
-          : games.filter((game) => game.platform.toLowerCase() === platform.toLowerCase());
+          : games.filter((game) => game.platform.trim().toLowerCase() === platform.toLowerCase());
         sendJson(res, 200, filteredGames);
         return;
       }

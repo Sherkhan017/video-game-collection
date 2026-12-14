@@ -54,26 +54,14 @@ function renderGames(games) {
   }
 }
 
-function updatePlatformOptions(games) {
-  const selectedPlatform = platformFilter.value;
-  const platforms = [...new Set(games.map((game) => game.platform))]
-    .sort((first, second) => first.localeCompare(second));
-  platformFilter.replaceChildren(new Option('All platforms', ''));
-
-  for (const platform of platforms) {
-    platformFilter.add(new Option(platform, platform));
-  }
-
-  platformFilter.value = selectedPlatform;
-}
-
 async function loadGames(platform = '') {
   listStatus.textContent = 'Loading your collection…';
+  const normalizedPlatform = platform.trim();
   const searchParams = new URLSearchParams();
-  if (platform.trim()) {
-    searchParams.set('platform', platform.trim());
+  if (normalizedPlatform) {
+    searchParams.set('platform', normalizedPlatform);
   }
-  const query = platform.trim() ? `?${searchParams.toString()}` : '';
+  const query = normalizedPlatform ? `?${searchParams.toString()}` : '';
   const response = await fetch(`/api/games${query}`, { cache: 'no-store' });
   const games = await response.json();
 
@@ -81,8 +69,7 @@ async function loadGames(platform = '') {
     throw new Error(games.error || 'Unable to load games.');
   }
 
-  if (!platform.trim()) {
-    updatePlatformOptions(games);
+  if (!normalizedPlatform) {
     collectionCount.textContent = String(games.length);
     completedCount.textContent = String(games.filter((game) => game.completed).length);
     const average = games.length

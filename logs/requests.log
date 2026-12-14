@@ -113,3 +113,17 @@
 [2026-12-14T19:30:57.798Z] GET / 200 1ms
 [2026-12-14T19:30:57.801Z] GET /app.js 200 0ms
 [2026-12-14T19:30:57.802Z] GET /style.css 200 1ms
+[2026-12-14T19:45:11.386Z] GET / 200 2ms
+[2026-12-14T19:45:11.419Z] GET /style.css 200 1ms
+[2026-12-14T19:45:11.419Z] GET /app.js 200 1ms
+[2026-12-14T19:45:11.482Z] GET /api/games 200 1ms
+[2026-12-14T19:45:17.096Z] GET /api/games?platform=Multi-platform 200 1ms
+[2026-12-14T19:45:19.942Z] GET /api/games?platform=PC 200 1ms
+[2026-12-14T19:45:22.184Z] GET /api/games?platform=PlayStation+5 200 1ms
+[2026-12-14T19:51:42.264Z] GET / 200 7ms
+[2026-12-14T19:51:42.286Z] GET /style.css 200 1ms
+[2026-12-14T19:51:42.290Z] GET /app.js 200 2ms
+[2026-12-14T19:51:42.371Z] GET /api/games 200 2ms
+[2026-12-14T19:51:48.814Z] GET /api/games?platform=PC 200 1ms
+[2026-12-14T19:52:01.044Z] GET /api/games?platform=Co-op 200 1ms
+[2026-12-14T19:52:04.573Z] GET /api/games 200 2ms

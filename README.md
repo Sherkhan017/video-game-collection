@@ -39,10 +39,15 @@ You need a current LTS version of Node.js and npm.
 git clone https://github.com/Sherkhan017/video-game-collection.git
 cd video-game-collection
 npm install
-npm start
 ```
 
-There are no third-party dependencies to install; `npm install` is included for a conventional setup and reads the dependency-free `package.json`.
+The project has no third-party dependencies, so `npm install` does not install external packages. The npm package name is `pixelarchive`.
+
+Start the application with:
+
+```bash
+npm start
+```
 
 For development, run:
 
@@ -51,6 +56,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The server uses `process.env.PORT` when set and otherwise listens on port `3000`.
+
+The collection filter is a text input labeled **Filter by Platform**. Enter a platform name such as `PC` or `PlayStation 5`, then select **Filter**. **Reset** clears the platform and shows all games.
 
 ## Project structure
 

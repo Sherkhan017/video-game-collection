@@ -90,7 +90,7 @@ h2 { margin-bottom: 3px; font-size: 21px; font-weight: 600; line-height: 1.3; }
 
 .filter-form { display: flex; align-items: center; gap: 8px; }
 .filter-label { color: #555; font-size: 11px; font-weight: 500; }
-.filter-form select {
+.filter-form input {
   width: 205px;
   height: 38px;
   padding: 0 11px;
@@ -100,9 +100,8 @@ h2 { margin-bottom: 3px; font-size: 21px; font-weight: 600; line-height: 1.3; }
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
-  cursor: pointer;
 }
-.field input::placeholder { color: #999; }
+.filter-form input::placeholder, .field input::placeholder { color: #999; }
 .button {
   min-height: 38px;
   padding: 8px 13px;
@@ -170,7 +169,7 @@ h2 { margin-bottom: 3px; font-size: 21px; font-weight: 600; line-height: 1.3; }
   font-size: 12px;
   font-weight: 400;
 }
-.field input:focus, .filter-form select:focus { border-color: #829273; }
+.field input:focus, .filter-form input:focus { border-color: #829273; }
 .checkbox-field { display: flex; align-items: center; gap: 9px; width: fit-content; min-height: 38px; color: #454545; font-size: 12px; cursor: pointer; }
 .checkbox-field input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .submit-button { min-width: 125px; margin-top: 19px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
@@ -211,7 +210,7 @@ h2 { margin-bottom: 3px; font-size: 21px; font-weight: 600; line-height: 1.3; }
   .section-heading { align-items: stretch; flex-direction: column; gap: 15px; }
   .filter-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
   .filter-label { grid-column: 1 / -1; }
-  .filter-form select { width: 100%; min-width: 0; }
+  .filter-form input { width: 100%; min-width: 0; }
   .button { min-height: 40px; padding-right: 10px; padding-left: 10px; }
   .game-grid { grid-template-columns: 1fr; gap: 10px; }
   .game-card { min-height: 176px; }
