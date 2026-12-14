@@ -124,5 +124,18 @@
     "tags": [
       "Relaxing"
     ]
+  },
+  {
+    "id": "33532e2a-a6b4-4a40-868d-c9e5f2b16def",
+    "title": "Hollow Knight",
+    "genre": "Metroidvania",
+    "platform": "PC",
+    "releaseYear": 2017,
+    "rating": 9.5,
+    "completed": true,
+    "tags": [
+      "Indie",
+      "2D"
+    ]
   }
 ]
