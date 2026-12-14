@@ -55,7 +55,7 @@
     "id": "game-5",
     "title": "Stardew Valley",
     "genre": "Simulation",
-    "platform": "Multi-platform",
+    "platform": "Nintendo Switch",
     "releaseYear": 2016,
     "rating": 9,
     "completed": false,
@@ -107,10 +107,22 @@
     "id": "00e1afc4-940a-4e41-b3f1-414e31e3638a",
     "title": "GTA VI",
     "genre": "Open World",
-    "platform": "PlayStation",
+    "platform": "PlayStation 5",
     "releaseYear": 2026,
     "rating": 9,
     "completed": false,
     "tags": []
+  },
+  {
+    "id": "0e6b6ce6-6a18-4ae6-8e48-c653738fbe5f",
+    "title": "Maincraft",
+    "genre": "Open World",
+    "platform": "PC",
+    "releaseYear": 2004,
+    "rating": 8,
+    "completed": false,
+    "tags": [
+      "Relaxing"
+    ]
   }
 ]

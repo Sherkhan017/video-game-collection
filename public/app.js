@@ -4,7 +4,7 @@ const listStatus = document.querySelector('#list-status');
 const completedCount = document.querySelector('#completed-count');
 const averageRating = document.querySelector('#average-rating');
 const filterForm = document.querySelector('#filter-form');
-const genreFilter = document.querySelector('#genre-filter');
+const platformFilter = document.querySelector('#platform-filter');
 const resetFilter = document.querySelector('#reset-filter');
 const gameForm = document.querySelector('#game-form');
 const formMessage = document.querySelector('#form-message');
@@ -20,7 +20,7 @@ function renderGames(games) {
   gameList.replaceChildren();
 
   if (games.length === 0) {
-    gameList.append(createTextElement('p', 'empty-state', 'No games found. Try another genre or add a new game.'));
+    gameList.append(createTextElement('p', 'empty-state', 'No games found for this platform. Try another platform or add a game.'));
     return;
   }
 
@@ -54,17 +54,35 @@ function renderGames(games) {
   }
 }
 
-async function loadGames(genre = '') {
+function updatePlatformOptions(games) {
+  const selectedPlatform = platformFilter.value;
+  const platforms = [...new Set(games.map((game) => game.platform))]
+    .sort((first, second) => first.localeCompare(second));
+  platformFilter.replaceChildren(new Option('All platforms', ''));
+
+  for (const platform of platforms) {
+    platformFilter.add(new Option(platform, platform));
+  }
+
+  platformFilter.value = selectedPlatform;
+}
+
+async function loadGames(platform = '') {
   listStatus.textContent = 'Loading your collection…';
-  const query = genre.trim() ? `?genre=${encodeURIComponent(genre.trim())}` : '';
-  const response = await fetch(`/api/games${query}`);
+  const searchParams = new URLSearchParams();
+  if (platform.trim()) {
+    searchParams.set('platform', platform.trim());
+  }
+  const query = platform.trim() ? `?${searchParams.toString()}` : '';
+  const response = await fetch(`/api/games${query}`, { cache: 'no-store' });
   const games = await response.json();
 
   if (!response.ok) {
     throw new Error(games.error || 'Unable to load games.');
   }
 
-  if (!genre.trim()) {
+  if (!platform.trim()) {
+    updatePlatformOptions(games);
     collectionCount.textContent = String(games.length);
     completedCount.textContent = String(games.filter((game) => game.completed).length);
     const average = games.length
@@ -85,14 +103,14 @@ function showFormMessage(message, isSuccess = false) {
 filterForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   try {
-    await loadGames(genreFilter.value);
+    await loadGames(platformFilter.value);
   } catch (error) {
     listStatus.textContent = error.message;
   }
 });
 
 resetFilter.addEventListener('click', async () => {
-  genreFilter.value = '';
+  platformFilter.value = '';
   try {
     await loadGames();
   } catch (error) {
@@ -133,7 +151,7 @@ gameForm.addEventListener('submit', async (event) => {
 
     gameForm.reset();
     showFormMessage(`${result.title} was added to your collection.`, true);
-    genreFilter.value = '';
+    platformFilter.value = '';
     await loadGames();
   } catch (error) {
     showFormMessage(error.message || 'Unable to connect to the server.');

@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f5f0">
-    <title>Video Game Collection</title>
+    <title>PixelArchive</title>
     <link rel="stylesheet" href="/style.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Video Game Collection home">
-        <span class="brand-mark" aria-hidden="true">VG</span>
-        <span>Video Game Collection</span>
+      <a class="brand" href="/" aria-label="PixelArchive home">
+        <span class="brand-mark" aria-hidden="true">PA</span>
+        <span>PixelArchive</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#collection-title">Browse</a>
@@ -47,8 +47,10 @@
             <p class="section-description">A record of the worlds you've visited.</p>
           </div>
           <form id="filter-form" class="filter-form">
-            <label class="sr-only" for="genre-filter">Filter by genre</label>
-            <input id="genre-filter" name="genre" type="search" placeholder="Filter by genre…" autocomplete="off">
+            <label class="filter-label" for="platform-filter">Filter by Platform</label>
+            <select id="platform-filter" name="platform">
+              <option value="">All platforms</option>
+            </select>
             <button class="button button-secondary" type="submit">Filter</button>
             <button class="button button-plain" id="reset-filter" type="button">Reset</button>
           </form>
@@ -101,7 +103,7 @@
       </section>
     </main>
     <footer class="site-footer">
-      <span>Video Game Collection</span>
+      <span>PixelArchive</span>
       <a href="#page-title">Back to top ↑</a>
     </footer>
   </body>

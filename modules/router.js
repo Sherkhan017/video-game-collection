@@ -96,7 +96,10 @@ export function createRouter() {
 
       const [filename, contentType] = staticRoute;
       const content = await readFile(resolve(publicDirectory, filename));
-      res.writeHead(200, { 'Content-Type': contentType });
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': 'no-store'
+      });
       res.end(content);
       return;
     }
@@ -104,10 +107,10 @@ export function createRouter() {
     if (pathname === '/api/games') {
       if (req.method === 'GET') {
         const games = await storage.getAll();
-        const genre = searchParams.get('genre');
-        const filteredGames = genre === null
+        const platform = (searchParams.get('platform') ?? '').trim();
+        const filteredGames = platform === ''
           ? games
-          : games.filter((game) => game.genre.toLowerCase() === genre.toLowerCase());
+          : games.filter((game) => game.platform.toLowerCase() === platform.toLowerCase());
         sendJson(res, 200, filteredGames);
         return;
       }
