@@ -1,6 +1,8 @@
 const gameList = document.querySelector('#game-list');
 const collectionCount = document.querySelector('#collection-count');
 const listStatus = document.querySelector('#list-status');
+const completedCount = document.querySelector('#completed-count');
+const averageRating = document.querySelector('#average-rating');
 const filterForm = document.querySelector('#filter-form');
 const genreFilter = document.querySelector('#genre-filter');
 const resetFilter = document.querySelector('#reset-filter');
@@ -64,6 +66,11 @@ async function loadGames(genre = '') {
 
   if (!genre.trim()) {
     collectionCount.textContent = String(games.length);
+    completedCount.textContent = String(games.filter((game) => game.completed).length);
+    const average = games.length
+      ? games.reduce((total, game) => total + game.rating, 0) / games.length
+      : 0;
+    averageRating.textContent = games.length ? `${average.toFixed(1)} / 10` : '—';
   }
   renderGames(games);
   listStatus.textContent = `${games.length} ${games.length === 1 ? 'game' : 'games'} shown`;
