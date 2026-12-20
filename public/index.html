@@ -1,108 +1,107 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f5f0">
-    <title>PixelArchive</title>
-    <link rel="stylesheet" href="/style.css">
-    <script src="/app.js" defer></script>
-  </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="PixelArchive home">
-        <span class="brand-mark" aria-hidden="true">PA</span>
-        <span>PixelArchive</span>
-      </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#collection-title">Browse</a>
-        <a href="#add-title">Add a game</a>
-        <span class="header-count"><span id="collection-count">—</span> games</span>
-      </nav>
-    </header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelArchive — Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>PixelArchive</h1>
+    <p class="subtitle">Layered Express Dashboard for Video Game Collection</p>
+  </div>
+  <div class="stats" id="statsBar">
+    <div class="stat-card"><span>Shown</span><strong id="statShown">0</strong></div>
+    <div class="stat-card"><span>Total</span><strong id="statTotal">0</strong></div>
+    <div class="stat-card"><span>Completed</span><strong id="statCompleted">0</strong></div>
+    <div class="stat-card"><span>Avg Rating</span><strong id="statRating">0.0</strong></div>
+  </div>
+</header>
 
-    <main class="page-shell">
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
-          <h1 id="page-title">Your Game Collection</h1>
-          <p class="intro-description">Keep track of the games you play and love.</p>
-        </div>
-        <dl class="collection-stats" aria-label="Collection statistics">
-          <div class="stat">
-            <dt>Games completed</dt>
-            <dd id="completed-count">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Average rating</dt>
-            <dd id="average-rating">—</dd>
-          </div>
-        </dl>
-      </section>
+<main class="layout">
+  <section class="panel">
+    <h2>Search, Filter &amp; Sort</h2>
+    <form id="queryForm" class="controls-grid">
+      <input id="searchInput" type="text" placeholder="Search title, genre, tag..." />
+      <input id="platformInput" type="text" placeholder="Platform (e.g. PC, PlayStation 5)" />
+      <select id="sortSelect">
+        <option value="title">Sort: Title</option>
+        <option value="releaseYear">Sort: Release Year</option>
+        <option value="rating">Sort: Rating</option>
+        <option value="platform">Sort: Platform</option>
+      </select>
+      <select id="orderSelect">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+      <select id="limitSelect">
+        <option value="6">6 / page</option>
+        <option value="10" selected>10 / page</option>
+        <option value="20">20 / page</option>
+      </select>
+      <div class="btn-row">
+        <button type="submit">Apply</button>
+        <button type="button" id="resetQueryBtn" class="secondary">Reset</button>
+      </div>
+    </form>
+  </section>
 
-      <section class="collection-section" aria-labelledby="collection-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="collection-title">Browse collection</h2>
-            <p class="section-description">A record of the worlds you've visited.</p>
-          </div>
-          <form id="filter-form" class="filter-form">
-            <label class="filter-label" for="platform-filter">Filter by Platform</label>
-            <input id="platform-filter" name="platform" type="search" placeholder="Enter platform (e.g. PC)" autocomplete="off">
-            <button class="button button-secondary" type="submit">Filter</button>
-            <button class="button button-plain" id="reset-filter" type="button">Reset</button>
-          </form>
-        </div>
-        <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
-        <div id="game-list" class="game-grid" aria-live="polite"></div>
-      </section>
+  <section class="content-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Games</h2>
+        <span id="statusBanner" class="banner" role="status"></span>
+      </div>
+      <div id="gamesGrid" class="cards-grid"></div>
+      <div class="pagination">
+        <button type="button" id="prevPageBtn" class="secondary">Previous</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button type="button" id="nextPageBtn" class="secondary">Next</button>
+      </div>
+    </section>
 
-      <section class="add-section" aria-labelledby="add-title">
-        <div class="add-heading">
-          <div>
-            <h2 id="add-title">Add a Game</h2>
-            <p class="section-description">Add another title to your library.</p>
-          </div>
+    <aside class="panel">
+      <h2 id="formTitle">Add a Game</h2>
+      <form id="gameForm" class="stack-form">
+        <input type="hidden" id="editId" />
+        <label>Title
+          <input id="titleInput" type="text" required placeholder="Hollow Knight" />
+        </label>
+        <label>Genre
+          <input id="genreInput" type="text" required placeholder="Metroidvania" />
+        </label>
+        <label>Platform
+          <input id="platformFieldInput" type="text" required placeholder="PC" />
+        </label>
+        <label>Release Year
+          <input id="yearInput" type="number" min="1970" max="2027" required value="2024" />
+        </label>
+        <label>Rating (0–10)
+          <input id="ratingInput" type="number" step="0.1" min="0" max="10" required value="8.5" />
+        </label>
+        <label>Tags (comma-separated)
+          <input id="tagsInput" type="text" placeholder="Indie, Story Rich" />
+        </label>
+        <label class="checkbox-row">
+          <input id="completedInput" type="checkbox" /> Completed
+        </label>
+        <div class="btn-row">
+          <button type="submit" id="submitGameBtn">Create</button>
+          <button type="button" id="cancelEditBtn" class="secondary hidden">Cancel</button>
         </div>
-        <form id="game-form" class="game-form">
-          <div id="form-message" class="form-message" role="alert" hidden></div>
-          <div class="form-grid">
-            <label class="field field-wide">
-              <span>Title</span>
-              <input name="title" type="text" placeholder="e.g. Hollow Knight" required>
-            </label>
-            <label class="field">
-              <span>Genre</span>
-              <input name="genre" type="text" placeholder="e.g. Metroidvania" required>
-            </label>
-            <label class="field">
-              <span>Platform</span>
-              <input name="platform" type="text" placeholder="e.g. Nintendo Switch" required>
-            </label>
-            <label class="field">
-              <span>Release year</span>
-              <input name="releaseYear" type="number" min="1970" max="2026" step="1" placeholder="2024" required>
-            </label>
-            <label class="field">
-              <span>Rating <small>out of 10</small></span>
-              <input name="rating" type="number" min="0" max="10" step="0.1" placeholder="9.0" required>
-            </label>
-            <label class="field field-wide">
-              <span>Tags <small>comma-separated, optional</small></span>
-              <input name="tags" type="text" placeholder="e.g. Indie, Story Rich, Co-op">
-            </label>
-            <label class="checkbox-field">
-              <input name="completed" type="checkbox">
-              <span>Completed</span>
-            </label>
-          </div>
-          <button class="button button-primary submit-button" type="submit">Add Game</button>
-        </form>
+        <p id="formMessage" class="message"></p>
+      </form>
+
+      <section id="detailBox" class="detail-box hidden">
+        <h3>Game Details</h3>
+        <pre id="detailJson"></pre>
       </section>
-    </main>
-    <footer class="site-footer">
-      <span>PixelArchive</span>
-      <a href="#page-title">Back to top ↑</a>
-    </footer>
-  </body>
+    </aside>
+  </section>
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
 </html>

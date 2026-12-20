@@ -1,151 +1,290 @@
-const gameList = document.querySelector('#game-list');
-const collectionCount = document.querySelector('#collection-count');
-const listStatus = document.querySelector('#list-status');
-const completedCount = document.querySelector('#completed-count');
-const averageRating = document.querySelector('#average-rating');
-const filterForm = document.querySelector('#filter-form');
-const platformFilter = document.querySelector('#platform-filter');
-const resetFilter = document.querySelector('#reset-filter');
-const gameForm = document.querySelector('#game-form');
-const formMessage = document.querySelector('#form-message');
+const state = {
+  page: 1,
+  limit: 10,
+  search: '',
+  platform: '',
+  sort: 'title',
+  order: 'asc',
+  totalPages: 1
+};
 
-function createTextElement(tagName, className, text) {
-  const element = document.createElement(tagName);
-  element.className = className;
-  element.textContent = text;
-  return element;
+const els = {
+  gamesGrid: document.getElementById('gamesGrid'),
+  statusBanner: document.getElementById('statusBanner'),
+  pageInfo: document.getElementById('pageInfo'),
+  prevPageBtn: document.getElementById('prevPageBtn'),
+  nextPageBtn: document.getElementById('nextPageBtn'),
+  queryForm: document.getElementById('queryForm'),
+  searchInput: document.getElementById('searchInput'),
+  platformInput: document.getElementById('platformInput'),
+  sortSelect: document.getElementById('sortSelect'),
+  orderSelect: document.getElementById('orderSelect'),
+  limitSelect: document.getElementById('limitSelect'),
+  resetQueryBtn: document.getElementById('resetQueryBtn'),
+  gameForm: document.getElementById('gameForm'),
+  formTitle: document.getElementById('formTitle'),
+  submitGameBtn: document.getElementById('submitGameBtn'),
+  cancelEditBtn: document.getElementById('cancelEditBtn'),
+  formMessage: document.getElementById('formMessage'),
+  editId: document.getElementById('editId'),
+  titleInput: document.getElementById('titleInput'),
+  genreInput: document.getElementById('genreInput'),
+  platformFieldInput: document.getElementById('platformFieldInput'),
+  yearInput: document.getElementById('yearInput'),
+  ratingInput: document.getElementById('ratingInput'),
+  tagsInput: document.getElementById('tagsInput'),
+  completedInput: document.getElementById('completedInput'),
+  detailBox: document.getElementById('detailBox'),
+  detailJson: document.getElementById('detailJson'),
+  statShown: document.getElementById('statShown'),
+  statTotal: document.getElementById('statTotal'),
+  statCompleted: document.getElementById('statCompleted'),
+  statRating: document.getElementById('statRating')
+};
+
+function setStatus(text, type = 'info') {
+  els.statusBanner.textContent = text;
+  els.statusBanner.dataset.type = type;
 }
 
-function renderGames(games) {
-  gameList.replaceChildren();
+function setFormMessage(text, isError = false) {
+  els.formMessage.textContent = text;
+  els.formMessage.className = isError ? 'message error' : 'message success';
+}
 
-  if (games.length === 0) {
-    gameList.append(createTextElement('p', 'empty-state', 'No games found for this platform. Try another platform or add a game.'));
-    return;
-  }
+function updateStats(items, totalItems) {
+  els.statShown.textContent = String(items.length);
+  els.statTotal.textContent = String(totalItems);
+  const completedCount = items.filter((g) => g.completed).length;
+  els.statCompleted.textContent = String(completedCount);
+  const avg = items.length
+    ? (items.reduce((acc, g) => acc + Number(g.rating || 0), 0) / items.length).toFixed(1)
+    : '0.0';
+  els.statRating.textContent = avg;
+}
 
-  for (const game of games) {
-    const card = document.createElement('article');
-    card.className = 'game-card';
+function resetForm() {
+  els.editId.value = '';
+  els.gameForm.reset();
+  els.yearInput.value = '2024';
+  els.ratingInput.value = '8.5';
+  els.formTitle.textContent = 'Add a Game';
+  els.submitGameBtn.textContent = 'Create';
+  els.cancelEditBtn.classList.add('hidden');
+}
 
-    const top = document.createElement('div');
-    top.className = 'card-top';
-    top.append(createTextElement('span', 'genre-badge', game.genre));
-    top.append(createTextElement(
-      'span',
-      game.completed ? 'completed-badge' : 'progress-badge',
-      game.completed ? 'Completed' : 'In progress'
-    ));
+function startEdit(game) {
+  els.editId.value = game.id;
+  els.titleInput.value = game.title;
+  els.genreInput.value = game.genre;
+  els.platformFieldInput.value = game.platform;
+  els.yearInput.value = String(game.releaseYear);
+  els.ratingInput.value = String(game.rating);
+  els.tagsInput.value = Array.isArray(game.tags) ? game.tags.join(', ') : '';
+  els.completedInput.checked = Boolean(game.completed);
+  els.formTitle.textContent = 'Edit Game (PATCH)';
+  els.submitGameBtn.textContent = 'Save Changes';
+  els.cancelEditBtn.classList.remove('hidden');
+  setFormMessage('');
+}
 
-    const title = createTextElement('h3', '', game.title);
-    const meta = document.createElement('div');
-    meta.className = 'game-meta';
-    meta.append(createTextElement('span', '', game.platform));
-    meta.append(createTextElement('span', '', String(game.releaseYear)));
-    const rating = createTextElement('span', 'rating', String(game.rating.toFixed(1)));
-    const tags = document.createElement('div');
-    tags.className = 'tag-list';
-    for (const tag of game.tags) {
-      tags.append(createTextElement('span', 'tag', tag));
+function buildCard(game) {
+  const card = document.createElement('article');
+  card.className = 'game-card';
+
+  const title = document.createElement('h3');
+  title.textContent = game.title;
+
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  meta.textContent = `${game.platform} • ${game.genre} • ${game.releaseYear} • ★ ${game.rating}`;
+
+  const status = document.createElement('span');
+  status.className = `badge ${game.completed ? 'done' : 'backlog'}`;
+  status.textContent = game.completed ? 'Completed' : 'In Progress';
+
+  const tags = document.createElement('p');
+  tags.className = 'tags';
+  tags.textContent = Array.isArray(game.tags) && game.tags.length ? game.tags.join(', ') : 'No tags';
+
+  const actions = document.createElement('div');
+  actions.className = 'btn-row';
+
+  const detailBtn = document.createElement('button');
+  detailBtn.type = 'button';
+  detailBtn.className = 'secondary';
+  detailBtn.textContent = 'Details';
+  detailBtn.addEventListener('click', () => loadDetails(game.id));
+
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.textContent = 'Edit';
+  editBtn.addEventListener('click', () => startEdit(game));
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.type = 'button';
+  deleteBtn.className = 'danger';
+  deleteBtn.textContent = 'Delete';
+  deleteBtn.addEventListener('click', () => deleteGame(game.id, game.title));
+
+  actions.append(detailBtn, editBtn, deleteBtn);
+  card.append(title, meta, status, tags, actions);
+  return card;
+}
+
+async function loadGames() {
+  setStatus('Loading...', 'loading');
+  const params = new URLSearchParams({
+    page: String(state.page),
+    limit: String(state.limit),
+    sort: state.sort,
+    order: state.order
+  });
+  if (state.search) params.set('search', state.search);
+  if (state.platform) params.set('platform', state.platform);
+
+  try {
+    const res = await fetch(`/api/games?${params.toString()}`);
+    const payload = await res.json();
+    if (!res.ok) {
+      throw new Error(payload.message || 'Failed to load games');
     }
 
-    card.append(top, title, meta, rating, tags, createTextElement('span', 'game-id', game.id));
-    gameList.append(card);
+    const items = payload.data || [];
+    const pag = payload.pagination || { page: 1, totalPages: 1, totalItems: 0 };
+    state.totalPages = Math.max(1, pag.totalPages || 1);
+
+    els.gamesGrid.replaceChildren();
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'No games match the current query.';
+      els.gamesGrid.appendChild(empty);
+    } else {
+      items.forEach((game) => els.gamesGrid.appendChild(buildCard(game)));
+    }
+
+    updateStats(items, pag.totalItems ?? items.length);
+    els.pageInfo.textContent = `Page ${pag.page} of ${state.totalPages} (${pag.totalItems} total)`;
+    els.prevPageBtn.disabled = state.page <= 1;
+    els.nextPageBtn.disabled = state.page >= state.totalPages;
+    setStatus('Ready', 'ok');
+  } catch (err) {
+    setStatus(err.message, 'error');
   }
 }
 
-async function loadGames(platform = '') {
-  listStatus.textContent = 'Loading your collection…';
-  const normalizedPlatform = platform.trim();
-  const searchParams = new URLSearchParams();
-  if (normalizedPlatform) {
-    searchParams.set('platform', normalizedPlatform);
-  }
-  const query = normalizedPlatform ? `?${searchParams.toString()}` : '';
-  const response = await fetch(`/api/games${query}`, { cache: 'no-store' });
-  const games = await response.json();
-
-  if (!response.ok) {
-    throw new Error(games.error || 'Unable to load games.');
-  }
-
-  if (!normalizedPlatform) {
-    collectionCount.textContent = String(games.length);
-    completedCount.textContent = String(games.filter((game) => game.completed).length);
-    const average = games.length
-      ? games.reduce((total, game) => total + game.rating, 0) / games.length
-      : 0;
-    averageRating.textContent = games.length ? `${average.toFixed(1)} / 10` : '—';
-  }
-  renderGames(games);
-  listStatus.textContent = `${games.length} ${games.length === 1 ? 'game' : 'games'} shown`;
-}
-
-function showFormMessage(message, isSuccess = false) {
-  formMessage.textContent = message;
-  formMessage.hidden = false;
-  formMessage.classList.toggle('success', isSuccess);
-}
-
-filterForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
+async function loadDetails(id) {
   try {
-    await loadGames(platformFilter.value);
-  } catch (error) {
-    listStatus.textContent = error.message;
+    const res = await fetch(`/api/games/${encodeURIComponent(id)}`);
+    const payload = await res.json();
+    if (!res.ok) throw new Error(payload.message || 'Failed to fetch details');
+    els.detailJson.textContent = JSON.stringify(payload, null, 2);
+    els.detailBox.classList.remove('hidden');
+  } catch (err) {
+    setFormMessage(err.message, true);
   }
-});
+}
 
-resetFilter.addEventListener('click', async () => {
-  platformFilter.value = '';
+async function deleteGame(id, title) {
+  if (!window.confirm(`Delete "${title}"?`)) return;
   try {
+    const res = await fetch(`/api/games/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.status !== 204) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(errBody.message || 'Delete failed');
+    }
+    setFormMessage(`Deleted "${title}".`);
     await loadGames();
-  } catch (error) {
-    listStatus.textContent = error.message;
+  } catch (err) {
+    setFormMessage(err.message, true);
+  }
+}
+
+els.queryForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  state.search = els.searchInput.value.trim();
+  state.platform = els.platformInput.value.trim();
+  state.sort = els.sortSelect.value;
+  state.order = els.orderSelect.value;
+  state.limit = Number(els.limitSelect.value);
+  state.page = 1;
+  await loadGames();
+});
+
+els.resetQueryBtn.addEventListener('click', async () => {
+  els.queryForm.reset();
+  els.limitSelect.value = '10';
+  state.search = '';
+  state.platform = '';
+  state.sort = 'title';
+  state.order = 'asc';
+  state.limit = 10;
+  state.page = 1;
+  await loadGames();
+});
+
+els.prevPageBtn.addEventListener('click', async () => {
+  if (state.page > 1) {
+    state.page -= 1;
+    await loadGames();
   }
 });
 
-gameForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  formMessage.hidden = true;
+els.nextPageBtn.addEventListener('click', async () => {
+  if (state.page < state.totalPages) {
+    state.page += 1;
+    await loadGames();
+  }
+});
 
-  const formData = new FormData(gameForm);
-  const game = {
-    title: formData.get('title'),
-    genre: formData.get('genre'),
-    platform: formData.get('platform'),
-    releaseYear: Number(formData.get('releaseYear')),
-    rating: Number(formData.get('rating')),
-    completed: formData.has('completed'),
-    tags: String(formData.get('tags') || '')
-      .split(',')
-      .map((tag) => tag.trim())
-      .filter(Boolean)
+els.cancelEditBtn.addEventListener('click', () => {
+  resetForm();
+  setFormMessage('');
+});
+
+els.gameForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const tags = els.tagsInput.value
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  const payload = {
+    title: els.titleInput.value.trim(),
+    genre: els.genreInput.value.trim(),
+    platform: els.platformFieldInput.value.trim(),
+    releaseYear: Number(els.yearInput.value),
+    rating: Number(els.ratingInput.value),
+    completed: els.completedInput.checked,
+    tags
   };
 
-  try {
-    const response = await fetch('/api/games', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(game)
-    });
-    const result = await response.json();
+  const id = els.editId.value;
+  const isEdit = Boolean(id);
+  const url = isEdit ? `/api/games/${encodeURIComponent(id)}` : '/api/games';
+  const method = isEdit ? 'PATCH' : 'POST';
 
-    if (!response.ok) {
-      showFormMessage(result.error || 'Unable to add this game.');
-      return;
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      const detailsText = Array.isArray(body.details)
+        ? body.details.map((d) => `${d.field}: ${d.message}`).join('; ')
+        : '';
+      throw new Error(detailsText || body.message || 'Request failed');
     }
 
-    gameForm.reset();
-    showFormMessage(`${result.title} was added to your collection.`, true);
-    platformFilter.value = '';
+    resetForm();
+    setFormMessage(isEdit ? 'Game updated.' : 'Game created.');
     await loadGames();
-  } catch (error) {
-    showFormMessage(error.message || 'Unable to connect to the server.');
+  } catch (err) {
+    setFormMessage(err.message, true);
   }
 });
 
-loadGames().catch((error) => {
-  listStatus.textContent = error.message || 'Unable to load your collection.';
-  gameList.replaceChildren(createTextElement('p', 'empty-state', 'Could not load games. Please try again.'));
-});
+loadGames();
