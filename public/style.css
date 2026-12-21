@@ -79,7 +79,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .badge.backlog { background: #f4ebd9; color: #7a5412; }
 
 .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 8px; flex-wrap: wrap; }
-.detail-box { margin-top: 16px; background: var(--bg); padding: 12px; border-radius: 8px; overflow: auto; }
+.detail-box { margin-top: 16px; background: var(--bg); padding: 14px; border-radius: 8px; }
+.detail-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.detail-head h3 { margin: 0; }
+.detail-content { margin-top: 12px; }
+.detail-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0; }
+.detail-field { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.detail-field dt { color: var(--muted); font-size: 12px; }
+.detail-field dd { margin: 4px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.detail-tags dd { display: flex; flex-wrap: wrap; gap: 5px; font-weight: 400; }
+.tag-badge { background: #e8ece8; color: var(--ink); }
 .message { min-height: 20px; margin: 0; font-size: 14px; }
 .message.error { color: var(--danger); }
 .message.success { color: var(--accent); }

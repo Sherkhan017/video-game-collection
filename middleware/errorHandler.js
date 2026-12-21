@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 export function errorHandler(err, req, res, next) {
+  if (res.headersSent) {
+    return next(err);
+  }
+
   const requestId = randomUUID();
 
   if (err.type === 'entity.parse.failed') {
@@ -11,20 +15,24 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
-  const status = err.status || 500;
-  if (status >= 500) {
+  const supportedStatuses = new Set([400, 404, 405, 409, 500]);
+  const requestedStatus = err.status ?? err.statusCode;
+  const status = supportedStatuses.has(requestedStatus) ? requestedStatus : 500;
+  const isUnexpected = status === 500;
+
+  if (isUnexpected) {
     console.error(`[${requestId}] Unhandled error:`, err);
   }
 
   const payload = {
-    error: err.errorCode || (status >= 500 ? 'Internal Server Error' : 'Error'),
-    message: status >= 500 ? 'Internal Server Error' : err.message,
+    error: isUnexpected ? 'Internal Server Error' : (err.errorCode || 'Error'),
+    message: isUnexpected ? 'Internal Server Error' : (err.message || 'Request failed'),
     requestId
   };
 
-  if (err.details) {
+  if (status === 400 && err.errorCode === 'Validation failed' && Array.isArray(err.details)) {
     payload.details = err.details;
   }
 
-  res.status(status).json(payload);
+  return res.status(status).json(payload);
 }

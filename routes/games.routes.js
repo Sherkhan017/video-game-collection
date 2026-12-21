@@ -5,12 +5,12 @@ import { validateGame } from '../middleware/validateGame.js';
 const router = Router();
 
 function methodNotAllowed(allowed) {
-  return (req, res) => {
+  return (req, res, next) => {
     res.set('Allow', allowed.join(', '));
-    res.status(405).json({
-      error: 'Method Not Allowed',
-      message: `Method ${req.method} is not allowed on ${req.originalUrl}`
-    });
+    const error = new Error(`Method ${req.method} is not allowed on ${req.originalUrl}`);
+    error.status = 405;
+    error.errorCode = 'Method Not Allowed';
+    next(error);
   };
 }
 

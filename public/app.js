@@ -35,7 +35,8 @@ const els = {
   tagsInput: document.getElementById('tagsInput'),
   completedInput: document.getElementById('completedInput'),
   detailBox: document.getElementById('detailBox'),
-  detailJson: document.getElementById('detailJson'),
+  detailContent: document.getElementById('detailContent'),
+  closeDetailsBtn: document.getElementById('closeDetailsBtn'),
   statShown: document.getElementById('statShown'),
   statTotal: document.getElementById('statTotal'),
   statCompleted: document.getElementById('statCompleted'),
@@ -52,15 +53,11 @@ function setFormMessage(text, isError = false) {
   els.formMessage.className = isError ? 'message error' : 'message success';
 }
 
-function updateStats(items, totalItems) {
+function updateStats(items, totalItems, statistics = {}) {
   els.statShown.textContent = String(items.length);
   els.statTotal.textContent = String(totalItems);
-  const completedCount = items.filter((g) => g.completed).length;
-  els.statCompleted.textContent = String(completedCount);
-  const avg = items.length
-    ? (items.reduce((acc, g) => acc + Number(g.rating || 0), 0) / items.length).toFixed(1)
-    : '0.0';
-  els.statRating.textContent = avg;
+  els.statCompleted.textContent = String(statistics.completed ?? 0);
+  els.statRating.textContent = Number(statistics.averageRating ?? 0).toFixed(1);
 }
 
 function resetForm() {
@@ -164,7 +161,7 @@ async function loadGames() {
       items.forEach((game) => els.gamesGrid.appendChild(buildCard(game)));
     }
 
-    updateStats(items, pag.totalItems ?? items.length);
+    updateStats(items, pag.totalItems ?? items.length, payload.statistics);
     els.pageInfo.textContent = `Page ${pag.page} of ${state.totalPages} (${pag.totalItems} total)`;
     els.prevPageBtn.disabled = state.page <= 1;
     els.nextPageBtn.disabled = state.page >= state.totalPages;
@@ -179,12 +176,58 @@ async function loadDetails(id) {
     const res = await fetch(`/api/games/${encodeURIComponent(id)}`);
     const payload = await res.json();
     if (!res.ok) throw new Error(payload.message || 'Failed to fetch details');
-    els.detailJson.textContent = JSON.stringify(payload, null, 2);
+    const fields = [
+      ['Game Title', payload.title],
+      ['Genre', payload.genre],
+      ['Platform', payload.platform],
+      ['Release Year', payload.releaseYear],
+      ['Rating', `${payload.rating} / 10`],
+      ['Completion Status', payload.completed ? 'Completed' : 'In Progress'],
+      ['Game ID', payload.id]
+    ];
+    const content = document.createElement('dl');
+    content.className = 'detail-fields';
+    for (const [label, value] of fields) {
+      const row = document.createElement('div');
+      row.className = 'detail-field';
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const description = document.createElement('dd');
+      description.textContent = value == null || value === '' ? 'Not specified' : String(value);
+      row.append(term, description);
+      content.appendChild(row);
+    }
+
+    const tagsRow = document.createElement('div');
+    tagsRow.className = 'detail-field detail-tags';
+    const tagsLabel = document.createElement('dt');
+    tagsLabel.textContent = 'Tags';
+    const tagsValue = document.createElement('dd');
+    const tags = Array.isArray(payload.tags) ? payload.tags.filter((tag) => typeof tag === 'string' && tag.trim()) : [];
+    if (tags.length) {
+      for (const tag of tags) {
+        const badge = document.createElement('span');
+        badge.className = 'badge tag-badge';
+        badge.textContent = tag;
+        tagsValue.appendChild(badge);
+      }
+    } else {
+      tagsValue.textContent = 'No tags';
+    }
+    tagsRow.append(tagsLabel, tagsValue);
+    content.appendChild(tagsRow);
+
+    els.detailContent.replaceChildren(content);
     els.detailBox.classList.remove('hidden');
   } catch (err) {
     setFormMessage(err.message, true);
   }
 }
+
+els.closeDetailsBtn.addEventListener('click', () => {
+  els.detailBox.classList.add('hidden');
+  els.detailContent.replaceChildren();
+});
 
 async function deleteGame(id, title) {
   if (!window.confirm(`Delete "${title}"?`)) return;

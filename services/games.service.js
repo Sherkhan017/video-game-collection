@@ -2,24 +2,35 @@ import { randomUUID } from 'node:crypto';
 import * as repo from '../repositories/games.repository.js';
 
 const ALLOWED_SORT_FIELDS = new Set(['title', 'releaseYear', 'rating', 'platform', 'genre']);
+const ALLOWED_QUERY_PARAMETERS = new Set(['platform', 'search', 'sort', 'order', 'page', 'limit']);
 
-function createHttpError(status, error, message, details) {
+function createHttpError(status, error, message) {
   const err = new Error(message);
   err.status = status;
   err.errorCode = error;
-  if (details) err.details = details;
   return err;
 }
 
 export async function listGames(query = {}) {
-  const {
-    platform,
-    search,
-    sort = 'title',
-    order = 'asc',
-    page = '1',
-    limit = '10'
-  } = query;
+  for (const key of Object.keys(query)) {
+    if (!ALLOWED_QUERY_PARAMETERS.has(key)) {
+      throw createHttpError(400, 'Bad Request', `Invalid query parameter "${key}"`);
+    }
+  }
+
+  const stringParameters = ['platform', 'search', 'sort', 'order', 'page', 'limit'];
+  for (const key of stringParameters) {
+    if (query[key] !== undefined && typeof query[key] !== 'string') {
+      throw createHttpError(400, 'Bad Request', `Query parameter "${key}" must be provided once as a string`);
+    }
+  }
+
+  const platform = query.platform;
+  const search = query.search;
+  const sort = query.sort ?? 'title';
+  const order = query.order ?? 'asc';
+  const page = query.page ?? '1';
+  const limit = query.limit ?? '10';
 
   if (!ALLOWED_SORT_FIELDS.has(sort)) {
     throw createHttpError(400, 'Bad Request', `Invalid sort field "${sort}"`);
@@ -28,23 +39,26 @@ export async function listGames(query = {}) {
     throw createHttpError(400, 'Bad Request', 'Order must be "asc" or "desc"');
   }
 
+  if (!/^\d+$/.test(page) || !/^\d+$/.test(limit)) {
+    throw createHttpError(400, 'Bad Request', 'Page and limit must be integers');
+  }
   const pageNum = Number(page);
   const limitNum = Number(limit);
-  if (!Number.isInteger(pageNum) || pageNum < 1) {
+  if (!Number.isSafeInteger(pageNum) || pageNum < 1) {
     throw createHttpError(400, 'Bad Request', 'Page must be a positive integer');
   }
-  if (!Number.isInteger(limitNum) || limitNum < 1 || limitNum > 100) {
+  if (!Number.isSafeInteger(limitNum) || limitNum < 1 || limitNum > 100) {
     throw createHttpError(400, 'Bad Request', 'Limit must be an integer between 1 and 100');
   }
 
   let games = await repo.findAll();
 
-  if (typeof platform === 'string' && platform.trim() !== '') {
+  if (platform !== undefined && platform.trim() !== '') {
     const target = platform.trim().toLowerCase();
     games = games.filter((g) => String(g.platform).toLowerCase() === target);
   }
 
-  if (typeof search === 'string' && search.trim() !== '') {
+  if (search !== undefined && search.trim() !== '') {
     const needle = search.trim().toLowerCase();
     games = games.filter((g) => {
       const inTitle = String(g.title).toLowerCase().includes(needle);
@@ -65,12 +79,20 @@ export async function listGames(query = {}) {
   });
 
   const totalItems = games.length;
+  const completedCount = games.filter((game) => game.completed).length;
+  const averageRating = totalItems
+    ? games.reduce((sum, game) => sum + Number(game.rating || 0), 0) / totalItems
+    : 0;
   const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limitNum);
   const start = (pageNum - 1) * limitNum;
   const data = games.slice(start, start + limitNum);
 
   return {
     data,
+    statistics: {
+      completed: completedCount,
+      averageRating: Number(averageRating.toFixed(1))
+    },
     pagination: {
       page: pageNum,
       limit: limitNum,
