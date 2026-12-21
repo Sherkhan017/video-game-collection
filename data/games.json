@@ -247,14 +247,15 @@
   },
   {
     "id": "3e9d30ec-6132-4fac-b39d-e0fe92021e89",
-    "title": "Hades II",
+    "title": "Sekiro: Shadows Die Twice",
     "genre": "Action",
     "platform": "PC",
-    "releaseYear": 2024,
-    "rating": 9.4,
+    "releaseYear": 2019,
+    "rating": 9.5,
     "completed": false,
     "tags": [
-      "Roguelike"
+      "Souls-like",
+      "Action"
     ]
   }
 ]

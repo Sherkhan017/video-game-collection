@@ -6,10 +6,11 @@ export function validateGame(mode = 'create') {
     const details = [];
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: [{ field: 'body', message: 'Request body must be a JSON object' }]
-      });
+      const error = new Error('Invalid request data');
+      error.status = 400;
+      error.errorCode = 'Validation failed';
+      error.details = [{ field: 'body', message: 'Request body must be a JSON object' }];
+      return next(error);
     }
 
     if ('id' in body) {
@@ -64,7 +65,11 @@ export function validateGame(mode = 'create') {
     }
 
     if (details.length > 0) {
-      return res.status(400).json({ error: 'Validation failed', details });
+      const error = new Error('Invalid request data');
+      error.status = 400;
+      error.errorCode = 'Validation failed';
+      error.details = details;
+      return next(error);
     }
 
     const sanitized = {};
