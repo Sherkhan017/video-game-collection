@@ -1,181 +1,270 @@
-# PixelArchive
+PixelArchive — Video Game Collection API & Dashboard
 
-## Project information
+Web Technologies 2 (Back End) — Assignment 2 (WT2 Project #24)Express.js REST API and interactive dashboard for managing a personal video game collection, refactored into a layered architecture with asynchronous JSON file persistence.
 
-**Application:** PixelArchive
+Group: SE-2501 (Astana IT University)
 
-**WT2 project idea:** Video Game Collection (Project #24)
+Repository: https://github.com/Sherkhan017/video-game-collection
 
-PixelArchive is a small web application for keeping a record of games you play and love. It follows the Video Game Collection idea, whose main resource is `games`, and uses **platform** as the collection filter.
+Team Members:
 
-The application displays the collection, filters games by platform, retrieves a game by ID through the API, and supports adding games. Game records are stored in a JSON file. The server validates submitted data and logs HTTP requests.
+Amangeldi Sherkhan
 
-### Main features
+Bekzat Abilkhaev
 
-- View all games and their details.
-- Filter games by platform using case-insensitive exact matching.
-- Retrieve an individual game by ID through the API.
-- Add games through the frontend or API.
-- Store game records in a JSON file.
-- Validate game data on the server.
-- Log each HTTP request to the terminal and a file.
-- View total games, completed games, and average rating in the frontend.
+Aslan Ulasbek
 
-## Technologies
+Sultanbek Ibrogimov
 
-- Node.js and JavaScript ES Modules.
-- Built-in Node.js modules: `node:http`, `node:fs/promises`, `node:path`, `node:url`, and `node:crypto`.
-- HTML5, CSS3, and vanilla JavaScript.
-- The browser Fetch API.
-- JSON file-based data storage.
+Features
 
-The backend uses only built-in Node.js modules. It does not use Express, external npm packages, or frontend frameworks.
+Express.js Layered Architecture: Clean separation of concerns across routes, controllers, services, repositories, and middleware.
 
-## Requirements and installation
+Full CRUD REST API: GET, POST, PUT, PATCH, and DELETE endpoints for /api/games with server-generated UUIDs and async persistence in data/games.json.
 
-You need a current LTS version of Node.js and npm.
+Advanced Querying: Combine platform filtering, case-insensitive search, multi-field sort (title, rating, releaseYear), order (asc / desc), and pagination (page, limit).
 
-```bash
+Reusable Validation Middleware: Validates required fields, data types, numeric ranges (rating 0–10, releaseYear), tags arrays, and protects id from client modification.
+
+Centralized Error Handling & Logging: Consistent JSON responses for 400, 404, 405 (with Allow header), and 500 errors with requestId tracking, plus request logging to both the terminal and logs/requests.log.
+
+Interactive Dashboard: Responsive frontend in public/ powered by fetch() and safe textContent rendering, featuring summary statistics, filtering/sorting/pagination controls, details view, create/edit form, and delete confirmation.
+
+Tech Stack
+
+Runtime: Node.js (ES Modules — "type": "module")
+
+Framework: Express.js
+
+Storage: Asynchronous JSON file (data/games.json via node:fs/promises)
+
+Frontend: Vanilla HTML, CSS, and JavaScript (public/)
+
+Project Structure
+
+video-game-collection/
+├── server.js                      # Starts the HTTP server (PORT || 3000)
+├── app.js                         # Configures Express, middleware, static files, and routes
+├── package.json
+├── package-lock.json
+├── README.md
+├── routes/
+│   └── games.routes.js            # Endpoint definitions and 405 Method Not Allowed handling
+├── controllers/
+│   └── games.controller.js        # Handles req/res and delegates to services
+├── services/
+│   └── games.service.js           # Business logic: filtering, search, sorting, pagination
+├── repositories/
+│   └── games.repository.js        # Async read/write operations for data/games.json
+├── middleware/
+│   ├── logger.js                  # Request logger (terminal + logs/requests.log)
+│   ├── validateGame.js            # Reusable validation for POST, PUT, PATCH
+│   ├── notFound.js                # 404 handler for unknown API routes
+│   └── errorHandler.js            # Centralized error formatter with requestId
+├── data/
+│   └── games.json                 # 20+ realistic video game records
+├── public/
+│   ├── index.html                 # Dashboard markup
+│   ├── style.css                  # Dashboard styling
+│   └── app.js                     # Client-side fetch() and DOM rendering
+└── logs/
+    └── requests.log               # Recorded HTTP request logs
+
+Getting Started
+
+Prerequisites
+
+Node.js (v18+ recommended)
+
+npm
+
+Installation
+
 git clone https://github.com/Sherkhan017/video-game-collection.git
 cd video-game-collection
 npm install
-```
 
-The project has no third-party dependencies, so `npm install` does not install external packages. The npm package name is `pixelarchive`.
+Running the Server
 
-Start the application with:
-
-```bash
+# Production mode
 npm start
-```
 
-For development, run:
-
-```bash
+# Development mode (auto-reload on changes)
 npm run dev
-```
 
-Open [http://localhost:3000](http://localhost:3000). The server uses `process.env.PORT` when set and otherwise listens on port `3000`.
+Open your browser at http://localhost:3000.
 
-The collection filter is a text input labeled **Filter by Platform**. Enter a platform name such as `PC` or `PlayStation 5`, then select **Filter**. **Reset** clears the platform and shows all games.
+API Endpoints
 
-## Project structure
+Method
 
-```text
-video-game-collection/
-├── server.js
-├── package.json
-├── README.md
-├── video-game-collection.iml    IDE module configuration
-├── .idea/                       IDE project settings
-│   ├── .gitignore
-│   ├── misc.xml
-│   ├── modules.xml
-│   ├── vcs.xml
-│   └── workspace.xml
-├── modules/
-│   ├── logger.js
-│   ├── router.js
-│   └── storage.js
-├── data/
-│   └── games.json
-├── public/
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
-└── logs/
-    └── requests.log              Created automatically at runtime
-```
+Endpoint
 
-- `server.js` creates the HTTP server, connects the router and logger, and handles unexpected request errors.
-- `modules/router.js` implements manual static and API routing, platform filtering, and POST validation.
-- `modules/storage.js` reads and writes game records asynchronously in `data/games.json`. If the file is missing, it creates an empty one.
-- `modules/logger.js` writes request details to the terminal and appends them to `logs/requests.log`, creating the directory as needed. The log file is generated at runtime and is not required in a fresh clone.
-- `data/games.json` contains the collection records.
-- `public/index.html`, `public/style.css`, and `public/app.js` implement the vanilla frontend.
-- `.idea/` and `video-game-collection.iml` contain IDE configuration; they are not required to run the application.
+Description
 
-## API
+Status Codes
 
-| Method | Endpoint | Description | Success status |
-| --- | --- | --- | --- |
-| GET | `/` | Serves the frontend page | 200 |
-| GET | `/style.css` | Serves the stylesheet | 200 |
-| GET | `/app.js` | Serves the frontend JavaScript | 200 |
-| GET | `/api/games` | Returns all games | 200 |
-| GET | `/api/games?platform=PC` | Returns games matching the platform | 200 |
-| GET | `/api/games/:id` | Returns one game by ID | 200 |
-| POST | `/api/games` | Creates a game and returns it | 201 |
+GET
 
-Platform filtering trims leading and trailing whitespace and uses case-insensitive exact matching. For example, `platform=playstation%205` matches games whose platform is `PlayStation 5`. If `platform` is missing or empty, all games are returned. If there are no matches, the response is an empty JSON array with status `200`.
+/api/games
 
-If a game ID does not exist, the API returns `404`. Unsupported methods on known routes return `405 Method Not Allowed` with an `Allow` header. Unknown API endpoints return `404` with a JSON error; other unknown paths return an HTML `404` page.
+List games (supports filtering, search, sorting, pagination)
 
-### Creating a game
+200, 400
 
-Send a JSON object with the required fields. The server generates the `id`; a client-provided ID is not used.
+GET
 
-```json
+/api/games/:id
+
+Get a single game by ID
+
+200, 404
+
+POST
+
+/api/games
+
+Create a new game (server generates UUID)
+
+201, 400
+
+PUT
+
+/api/games/:id
+
+Completely replace an existing game
+
+200, 400, 404
+
+PATCH
+
+/api/games/:id
+
+Partially update an existing game
+
+200, 400, 404
+
+DELETE
+
+/api/games/:id
+
+Delete a game (empty response body)
+
+204, 404
+
+Unsupported methods on /api/games or /api/games/:id return 405 Method Not Allowed with an Allow header.
+
+Query Parameters (GET /api/games)
+
+Parameter
+
+Purpose
+
+Example
+
+platform
+
+Case-insensitive platform filter
+
+?platform=PC
+
+search
+
+Partial text search (title, genre, tags)
+
+?search=witcher
+
+sort
+
+Sort field (title, rating, releaseYear)
+
+?sort=rating
+
+order
+
+Sort direction (asc, desc)
+
+?order=desc
+
+page
+
+Page number (positive integer)
+
+?page=1
+
+limit
+
+Items per page (1–100)
+
+?limit=5
+
+Example Request
+
+GET http://localhost:3000/api/games?platform=PC&search=witcher&sort=rating&order=desc&page=1&limit=5
+
+Example Response (200 OK)
+
 {
-  "title": "Hollow Knight",
-  "platform": "Nintendo Switch",
-  "releaseYear": 2017,
-  "genre": "Metroidvania",
-  "completed": true,
-  "rating": 9.0,
-  "tags": ["Indie", "Exploration"]
+  "data": [
+    {
+      "id": "game-1",
+      "title": "The Witcher 3: Wild Hunt",
+      "genre": "RPG",
+      "platform": "PC",
+      "releaseYear": 2015,
+      "rating": 9.5,
+      "completed": true,
+      "tags": ["Open World", "Story Rich"]
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 5,
+    "totalItems": 1,
+    "totalPages": 1
+  }
 }
-```
 
-## Game data and validation
+Sample POST / PUT Payload
 
-Each game record includes:
-
-| Field | Description |
-| --- | --- |
-| `id` | Unique identifier generated by the server |
-| `title` | Game title |
-| `platform` | Game platform |
-| `releaseYear` | Release year |
-| `genre` | Game genre |
-| `completed` | Whether the game has been completed |
-| `rating` | Rating from 0 to 10 |
-| `tags` | Array of descriptive tags |
-
-`POST /api/games` validates the request on the server:
-
-- `title`, `genre`, and `platform` must be non-empty strings.
-- `releaseYear` must be an integer from 1970 to 2026.
-- `rating` must be a number from 0 to 10.
-- `completed` must be a boolean.
-- `tags` is optional, defaults to an empty array, and must contain only strings when provided.
-- `id` is generated with `crypto.randomUUID()`; it is not accepted from the client.
-
-Invalid JSON and invalid field values return `400 Bad Request` with a JSON error message.
-
-## Logging and errors
-
-Each completed HTTP request is logged to the terminal and appended to `logs/requests.log`. Log entries include the timestamp, HTTP method, request URL, response status code, and response time.
-
-```text
-[2026-12-14T10:15:02.123Z] GET /api/games 200 4ms
-```
-
-API errors use this JSON shape:
-
-```json
 {
-  "error": "Error message"
+  "title": "Hades II",
+  "genre": "Action",
+  "platform": "PC",
+  "releaseYear": 2024,
+  "rating": 9.4,
+  "completed": false,
+  "tags": ["Roguelike"]
 }
-```
 
-- `400 Bad Request` — invalid JSON body or invalid game data.
-- `404 Not Found` — requested game or API route does not exist.
-- `405 Method Not Allowed` — HTTP method is not supported on a known route; includes an `Allow` header.
-- `500 Internal Server Error` — unexpected server-side error.
+Error Responses
 
-Unexpected errors are logged in the server terminal. Stack traces and internal error details are not sent to clients.
+Status
 
-## Implementation
+Situation
 
-PixelArchive uses a modular architecture with ES Modules, asynchronous file operations with `async`/`await`, manual HTTP routing, and JSON file storage. Request data is validated on the server, and the server entry point connects request logging and unexpected error handling. No external frameworks or packages are used.
+400 Bad Request
+
+Invalid JSON body, invalid query params, or validation failures
+
+404 Not Found
+
+Game ID or API route does not exist
+
+405 Method Not Allowed
+
+Unsupported HTTP method on a known API endpoint
+
+500 Internal Server Error
+
+Unexpected error or corrupted data/games.json (details logged on server only)
+
+Individual Contributions
+
+Amangeldi Sherkhan: Repository coordination, app.js / server.js Express migration, and routing setup.
+
+Bekzat Abilkhaev: Layered refactoring (controllers / services), Postman CRUD verification, dashboard integration, and Assignment 2 report documentation.
+
+Aslan Ulasbek: Reusable validation middleware (validateGame.js), centralized error handling (errorHandler.js, notFound.js), and edge-case testing.
+
+Sultanbek Ibrogimov: Dataset expansion (data/games.json with 20+ games), async repository layer, logging verification, and UI polish.
