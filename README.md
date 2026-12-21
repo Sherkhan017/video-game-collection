@@ -1,209 +1,80 @@
-PixelArchive — Video Game Collection API & Dashboard
+# PixelArchive — Video Game Collection API & Dashboard
 
-Web Technologies 2 (Back End) — Assignment 2 (WT2 Project #24)Express.js REST API and interactive dashboard for managing a personal video game collection, refactored into a layered architecture with asynchronous JSON file persistence.
+Express.js and layered architecture migration of **PixelArchive** (WT2 Project #24) for **Web Technologies 2 (Back End)** at Astana IT University (**SE-2501**). All records persist asynchronously in `data/games.json` without a database.
 
-Group: SE-2501 (Astana IT University)
+[![Node.js](https://img.shields.io/badge/Node.js-ES%20Modules-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-Layered%20API-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Storage](https://img.shields.io/badge/Persistence-JSON%20File-informational)](#project-structure)
 
-Repository: https://github.com/Sherkhan017/video-game-collection
+## Key Features
 
-Team Members:
+- **Express Migration:** Replaces manual `node:http` routing, stream parsing, and static asset maps with `express()`, `express.json()`, `express.static()`, and `express.Router()`.
+- **Layered Architecture:** Strict separation across `routes`, `controllers`, `services`, `repositories`, and `middleware`.
+- **Full CRUD & Persistence:** `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` endpoints backed by async `node:fs/promises` reads and writes.
+- **Querying & Pagination:** Combined case-insensitive `platform` filter, `search`, multi-field `sort` (`asc`/`desc`), and `page`/`limit` metadata over a 20-game dataset.
+- **Validation & Error Handling:** Reusable `validateGame` middleware, request logging (`logs/requests.log`), and centralized JSON errors (`400`, `404`, `405`, `500`) with `requestId`.
+- **Interactive Dashboard:** Frontend in `public/` using `fetch()` and safe `textContent` rendering without full reloads.
 
-Amangeldi Sherkhan
+## Project Structure
 
-Bekzat Abilkhaev
-
-Aslan Ulasbek
-
-Sultanbek Ibrogimov
-
-Features
-
-Express.js Layered Architecture: Clean separation of concerns across routes, controllers, services, repositories, and middleware.
-
-Full CRUD REST API: GET, POST, PUT, PATCH, and DELETE endpoints for /api/games with server-generated UUIDs and async persistence in data/games.json.
-
-Advanced Querying: Combine platform filtering, case-insensitive search, multi-field sort (title, rating, releaseYear), order (asc / desc), and pagination (page, limit).
-
-Reusable Validation Middleware: Validates required fields, data types, numeric ranges (rating 0–10, releaseYear), tags arrays, and protects id from client modification.
-
-Centralized Error Handling & Logging: Consistent JSON responses for 400, 404, 405 (with Allow header), and 500 errors with requestId tracking, plus request logging to both the terminal and logs/requests.log.
-
-Interactive Dashboard: Responsive frontend in public/ powered by fetch() and safe textContent rendering, featuring summary statistics, filtering/sorting/pagination controls, details view, create/edit form, and delete confirmation.
-
-Tech Stack
-
-Runtime: Node.js (ES Modules — "type": "module")
-
-Framework: Express.js
-
-Storage: Asynchronous JSON file (data/games.json via node:fs/promises)
-
-Frontend: Vanilla HTML, CSS, and JavaScript (public/)
-
-Project Structure
-
+```text
 video-game-collection/
-├── server.js                      # Starts the HTTP server (PORT || 3000)
-├── app.js                         # Configures Express, middleware, static files, and routes
+├── server.js                  # Starts HTTP server (PORT || 3000)
+├── app.js                     # Express app, middleware, static files, routes
 ├── package.json
 ├── package-lock.json
-├── README.md
 ├── routes/
-│   └── games.routes.js            # Endpoint definitions and 405 Method Not Allowed handling
+│   └── games.routes.js        # Route definitions & 405 handlers
 ├── controllers/
-│   └── games.controller.js        # Handles req/res and delegates to services
+│   └── games.controller.js    # HTTP request/response orchestration
 ├── services/
-│   └── games.service.js           # Business logic: filtering, search, sorting, pagination
+│   └── games.service.js       # Filtering, search, sort, pagination & rules
 ├── repositories/
-│   └── games.repository.js        # Async read/write operations for data/games.json
+│   └── games.repository.js    # Async JSON file persistence
 ├── middleware/
-│   ├── logger.js                  # Request logger (terminal + logs/requests.log)
-│   ├── validateGame.js            # Reusable validation for POST, PUT, PATCH
-│   ├── notFound.js                # 404 handler for unknown API routes
-│   └── errorHandler.js            # Centralized error formatter with requestId
+│   ├── logger.js              # Console & logs/requests.log logger
+│   ├── validateGame.js        # POST / PUT / PATCH validation
+│   ├── notFound.js            # 404 handler
+│   └── errorHandler.js        # Centralized error formatter
 ├── data/
-│   └── games.json                 # 20+ realistic video game records
+│   └── games.json             # 20+ video game records
 ├── public/
-│   ├── index.html                 # Dashboard markup
-│   ├── style.css                  # Dashboard styling
-│   └── app.js                     # Client-side fetch() and DOM rendering
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 └── logs/
-    └── requests.log               # Recorded HTTP request logs
+    └── requests.log
+```
 
-Getting Started
+## Quick Start
 
-Prerequisites
-
-Node.js (v18+ recommended)
-
-npm
-
-Installation
-
-git clone https://github.com/Sherkhan017/video-game-collection.git
-cd video-game-collection
+```bash
 npm install
-
-Running the Server
-
-# Production mode
 npm start
-
-# Development mode (auto-reload on changes)
+# or for auto-reload development:
 npm run dev
+```
 
-Open your browser at http://localhost:3000.
+Open `http://localhost:3000` in your browser to use the dashboard.
 
-API Endpoints
+## REST API Endpoints
 
-Method
+| Method | Endpoint | Description | Statuses |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/games` | Filter, search, sort, and paginate games | `200`, `400` |
+| `GET` | `/api/games/:id` | Fetch a single game by ID | `200`, `404` |
+| `POST` | `/api/games` | Create a game (server-generated UUID) | `201`, `400` |
+| `PUT` | `/api/games/:id` | Replace a game (full validation) | `200`, `400`, `404` |
+| `PATCH` | `/api/games/:id` | Partially update a game | `200`, `400`, `404` |
+| `DELETE` | `/api/games/:id` | Delete a game (empty body) | `204`, `404` |
 
-Endpoint
+### Example Query
 
-Description
+```http
+GET /api/games?platform=PC&search=witcher&sort=rating&order=desc&page=1&limit=5
+```
 
-Status Codes
-
-GET
-
-/api/games
-
-List games (supports filtering, search, sorting, pagination)
-
-200, 400
-
-GET
-
-/api/games/:id
-
-Get a single game by ID
-
-200, 404
-
-POST
-
-/api/games
-
-Create a new game (server generates UUID)
-
-201, 400
-
-PUT
-
-/api/games/:id
-
-Completely replace an existing game
-
-200, 400, 404
-
-PATCH
-
-/api/games/:id
-
-Partially update an existing game
-
-200, 400, 404
-
-DELETE
-
-/api/games/:id
-
-Delete a game (empty response body)
-
-204, 404
-
-Unsupported methods on /api/games or /api/games/:id return 405 Method Not Allowed with an Allow header.
-
-Query Parameters (GET /api/games)
-
-Parameter
-
-Purpose
-
-Example
-
-platform
-
-Case-insensitive platform filter
-
-?platform=PC
-
-search
-
-Partial text search (title, genre, tags)
-
-?search=witcher
-
-sort
-
-Sort field (title, rating, releaseYear)
-
-?sort=rating
-
-order
-
-Sort direction (asc, desc)
-
-?order=desc
-
-page
-
-Page number (positive integer)
-
-?page=1
-
-limit
-
-Items per page (1–100)
-
-?limit=5
-
-Example Request
-
-GET http://localhost:3000/api/games?platform=PC&search=witcher&sort=rating&order=desc&page=1&limit=5
-
-Example Response (200 OK)
-
+```json
 {
   "data": [
     {
@@ -224,47 +95,11 @@ Example Response (200 OK)
     "totalPages": 1
   }
 }
+```
 
-Sample POST / PUT Payload
+## Team (SE-2501)
 
-{
-  "title": "Hades II",
-  "genre": "Action",
-  "platform": "PC",
-  "releaseYear": 2024,
-  "rating": 9.4,
-  "completed": false,
-  "tags": ["Roguelike"]
-}
-
-Error Responses
-
-Status
-
-Situation
-
-400 Bad Request
-
-Invalid JSON body, invalid query params, or validation failures
-
-404 Not Found
-
-Game ID or API route does not exist
-
-405 Method Not Allowed
-
-Unsupported HTTP method on a known API endpoint
-
-500 Internal Server Error
-
-Unexpected error or corrupted data/games.json (details logged on server only)
-
-Individual Contributions
-
-Amangeldi Sherkhan: Repository coordination, app.js / server.js Express migration, and routing setup.
-
-Bekzat Abilkhaev: Layered refactoring (controllers / services), Postman CRUD verification, dashboard integration, and Assignment 2 report documentation.
-
-Aslan Ulasbek: Reusable validation middleware (validateGame.js), centralized error handling (errorHandler.js, notFound.js), and edge-case testing.
-
-Sultanbek Ibrogimov: Dataset expansion (data/games.json with 20+ games), async repository layer, logging verification, and UI polish.
+- **Amangeldi Sherkhan** — Express migration (`app.js`, `server.js`) & routing
+- **Bekzat Abilkhaev** — Layered refactoring, Postman CRUD verification, dashboard & report
+- **Aslan Ulasbek** — Validation middleware & centralized error handling
+- **Sultanbek Ibrogimov** — 20-record dataset, async repository & logging
