@@ -11,6 +11,29 @@ function createHttpError(status, error, message) {
   return err;
 }
 
+function normalizeUniqueValue(value) {
+  return String(value ?? '').trim().toLowerCase();
+}
+
+function ensureGameIsUnique(games, candidate, ignoredId = null) {
+  const candidateTitle = normalizeUniqueValue(candidate.title);
+  const candidatePlatform = normalizeUniqueValue(candidate.platform);
+
+  const duplicate = games.find((game) =>
+    game.id !== ignoredId &&
+    normalizeUniqueValue(game.title) === candidateTitle &&
+    normalizeUniqueValue(game.platform) === candidatePlatform
+  );
+
+  if (duplicate) {
+    throw createHttpError(
+      409,
+      'Conflict',
+      `Game "${candidate.title}" already exists on platform "${candidate.platform}"`
+    );
+  }
+}
+
 export async function listGames(query = {}) {
   for (const key of Object.keys(query)) {
     if (!ALLOWED_QUERY_PARAMETERS.has(key)) {
@@ -112,6 +135,8 @@ export async function getGameById(id) {
 
 export async function createGame(payload) {
   const games = await repo.findAll();
+  ensureGameIsUnique(games, payload);
+
   const newGame = {
     id: randomUUID(),
     ...payload
@@ -127,7 +152,10 @@ export async function replaceGame(id, payload) {
   if (idx === -1) {
     throw createHttpError(404, 'Not Found', `Game with ID ${id} does not exist`);
   }
+
   const updated = { id, ...payload };
+  ensureGameIsUnique(games, updated, id);
+
   games[idx] = updated;
   await repo.saveAll(games);
   return updated;
@@ -139,11 +167,14 @@ export async function patchGame(id, patchPayload) {
   if (idx === -1) {
     throw createHttpError(404, 'Not Found', `Game with ID ${id} does not exist`);
   }
+
   const updated = {
     ...games[idx],
     ...patchPayload,
     id: games[idx].id
   };
+  ensureGameIsUnique(games, updated, id);
+
   games[idx] = updated;
   await repo.saveAll(games);
   return updated;
